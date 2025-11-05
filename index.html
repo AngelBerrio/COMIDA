@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>🐾 PetBites — Tienda de Comida para Mascotas</title>
+  <meta name="description" content="PetBites: recetas premium para perros y gatos, sabores del mundo, entrega 24–48h."/>
+  <style>
+    :root{
+      --bg:#0b1016;
+      --card:#121923;
+      --muted:#9fb3c8;
+      --text:#e6eef7;
+      --brand:#70e1ff;
+      --brand-2:#9a8cff;
+      --ok:#9ef7c3;
+      --warn:#ffd166;
+      --danger:#ff6b6b;
+      --ring: 0 0 0 3px rgba(112,225,255,.25);
+      --radius: 18px;
+      --shadow: 0 10px 35px rgba(0,0,0,.45);
+    }
+    *{box-sizing:border-box}
+    html,body{
+      margin:0;height:100%;
+      background:
+       radial-gradient(1200px 600px at 80% -10%, rgba(154,140,255,.25), transparent 60%),
+       radial-gradient(800px 400px at -10% 10%, rgba(112,225,255,.18), transparent 60%),
+       var(--bg);
+      color:var(--text);
+      font:16px/1.45 system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,Cantarell;
+    }
+    a{color:var(--brand); text-decoration:none}
+    img{max-width:100%; display:block}
+    .container{width:min(1100px, 92%); margin-inline:auto}
+
+    /* Header */
+    .site-header{
+      position:sticky; top:0; z-index:50;
+      backdrop-filter:saturate(140%) blur(10px);
+      background:linear-gradient(180deg, rgba(11,16,22,.95), rgba(11,16,22,.6));
+      border-bottom:1px solid rgba(255,255,255,.05);
+    }
+    .nav{display:flex; align-items:center; justify-content:space-between; padding:12px 0}
+    .brand{display:flex; align-items:center; gap:10px; text-decoration:none}
+    .brand svg{width:28px; height:28px}
+    .brand strong{letter-spacing:.3px}
+
+    /* UI */
+    .btn{
+      display:inline-flex; align-items:center; gap:8px;
+      padding:10px 14px; border-radius:12px;
+      border:1px solid rgba(255,255,255,.08);
+      background:#0f1722; color:var(--text);
+      cursor:pointer; transition:.2s; box-shadow:0 2px 10px rgba(0,0,0,.25)
+    }
+    .btn:hover{transform:translateY(-1px)}
+    .btn.primary{background:linear-gradient(135deg, rgba(112,225,255,.12), rgba(154,140,255,.12)); border-color:rgba(112,225,255,.28)}
+    .btn.ghost{background:transparent}
+    .pill{display:inline-flex; align-items:center; gap:8px; padding:6px 10px; border-radius:999px; border:1px solid rgba(255,255,255,.08); background:rgba(255,255,255,.03); font-size:.85rem; color:var(--muted)}
+    .badge{display:inline-flex; padding:6px 10px; gap:8px; border-radius:999px; background:rgba(158,247,195,.12); color:var(--ok); border:1px solid rgba(158,247,195,.25); font-size:.85rem}
+    .muted{color:var(--muted)}
+    .row{display:flex; gap:12px; align-items:center; flex-wrap:wrap}
+
+    /* Hero y producto */
+    .hero{display:grid; grid-template-columns: 1.1fr .9fr; gap:28px; padding:26px 0 18px; align-items:center}
+    @media (max-width: 860px){.hero{grid-template-columns:1fr; padding:18px 0}}
+    .hero h1{font-size: clamp(1.8rem, 1.2rem + 2.2vw, 3rem); line-height:1.1; margin:8px 0 12px; letter-spacing:.2px}
+
+    .card{background:linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,.02)); border:1px solid rgba(255,255,255,.08); border-radius:var(--radius); box-shadow:var(--shadow)}
+    .product{display:grid; grid-template-columns: 1fr 1fr; gap:22px; padding:18px; align-items:center}
+    @media (max-width: 860px){.product{grid-template-columns:1fr}}
+
+    .price{font-size:1.9rem; font-weight:700}
+    .strike{color:#9fb3c8a0; text-decoration:line-through; font-weight:400; font-size:1.1rem; margin-left:8px}
+
+    .qty{display:inline-flex; border-radius:12px; overflow:hidden; border:1px solid rgba(255,255,255,.1)}
+    .qty button{all:unset; padding:8px 12px; cursor:pointer; background:rgba(255,255,255,.04)}
+    .qty input{width:56px; text-align:center; background:transparent; border:0; color:var(--text); padding:8px 4px}
+
+    /* Secciones / grillas */
+    .section{margin:28px 0}
+    .section h2{font-size:1.4rem; margin:0 0 10px}
+    .grid-3{display:grid; grid-template-columns:repeat(3,1fr); gap:16px}
+    @media (max-width: 900px){.grid-3{grid-template-columns:1fr}}
+    .tile{padding:16px; border-radius:14px; background:rgba(255,255,255,.03); border:1px solid rgba(255,255,255,.06)}
+    .tile h3{margin:.2rem 0 .35rem; font-size:1.05rem}
+    ul.clean{margin:0; padding-left:18px}
+
+    /* Card de producto catálogo */
+    .producto{
+      padding:14px;
+      border-radius:14px;
+      background:linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,.02));
+      border:1px solid rgba(255,255,255,.08);
+      display:flex; flex-direction:column; gap:8px;
+    }
+    .producto h3{margin:.2rem 0 0}
+    .precio{font-weight:700; color:var(--ok)}
+    .producto .button{
+      display:inline-flex; justify-content:center;
+      padding:10px 12px; border-radius:12px; cursor:pointer;
+      background:linear-gradient(135deg, rgba(112,225,255,.12), rgba(154,140,255,.12));
+      border:1px solid rgba(112,225,255,.25); color:var(--text);
+    }
+
+    /* Drawer carrito */
+    .cart-toggle{position:relative}
+    .cart-count{position:absolute; top:-8px; right:-8px; background:var(--brand-2); color:#0a0f14; font-weight:700; border-radius:999px; width:22px; height:22px; display:grid; place-items:center; font-size:.8rem; border:2px solid #0a0f14}
+    .drawer{position:fixed; inset:0; pointer-events:none}
+    .drawer[aria-hidden="false"]{pointer-events:auto}
+    .drawer .overlay{position:absolute; inset:0; background:rgba(0,0,0,.45); opacity:0; transition:.2s}
+    .drawer[aria-hidden="false"] .overlay{opacity:1}
+    .drawer .panel{position:absolute; top:0; right:-420px; width:min(420px, 92%); height:100%; background:var(--card); border-left:1px solid rgba(255,255,255,.08); box-shadow: -20px 0 40px rgba(0,0,0,.4); transition:.25s; display:flex; flex-direction:column}
+    .drawer[aria-hidden="false"] .panel{right:0}
+    .panel header, .panel footer{padding:14px 16px; border-bottom:1px solid rgba(255,255,255,.08)}
+    .panel footer{margin-top:auto; border-top:1px solid rgba(255,255,255,.08); border-bottom:0}
+    .cart-items{padding:10px 16px; display:grid; gap:12px; overflow:auto}
+    .ci{display:grid; grid-template-columns: 64px 1fr auto; gap:10px; align-items:center; background:rgba(255,255,255,.03); border:1px solid rgba(255,255,255,.05); padding:8px; border-radius:12px}
+    .ci h4{margin:.1rem 0 .2rem}
+    .ci small{color:var(--muted)}
+    .ci .actions{display:flex; align-items:center; gap:8px}
+    .link{background:transparent; border:0; color:var(--brand); cursor:pointer}
+
+    /* Bottle decorativa */
+    .bottle{aspect-ratio: 4 / 5; border-radius: 22px; background:linear-gradient(180deg, rgba(112,225,255,.25), rgba(154,140,255,.12)); display:grid; place-items:center; border:1px solid rgba(255,255,255,.18); position:relative}
+    .bottle:before{content:""; position:absolute; inset:auto 25% 86% 25%; height:18px; border-radius:9px; background:linear-gradient(90deg, rgba(255,255,255,.5), rgba(255,255,255,.1)); border:1px solid rgba(255,255,255,.35)}
+
+    /* Form genérico */
+    .form{display:grid; gap:10px}
+    .form input, .form select, .form textarea{width:100%; padding:10px 12px; border-radius:10px; background:#0f1722; border:1px solid rgba(255,255,255,.1); color:var(--text)}
+    .form label{font-size:.92rem; color:var(--muted)}
+    :is(.btn, input, select, textarea):focus{outline:none; box-shadow:var(--ring)}
+
+    /* Footer */
+    footer.site{margin:30px 0 60px; color:var(--muted); font-size:.95rem}
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav">
+      <a class="brand" href="#">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="currentColor" opacity=".2"/></svg>
+        <strong>PetBites</strong>
+      </a>
+
+      <div class="row">
+        <label class="pill" for="categoria">Filtrar:
+          <select id="categoria" name="categoria" aria-label="Filtrar por categoría">
+            <option value="todos">Todos</option>
+            <option value="Perro">Perro</option>
+            <option value="Gato">Gato</option>
+            <option value="Mixto">Mixto</option>
+          </select>
+        </label>
+
+        <button id="openCart" class="btn cart-toggle" aria-expanded="false" aria-controls="drawer">
+          🛒 Carrito <span id="cartCount" class="cart-count">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" class="container" tabindex="-1">
+    <section class="hero">
+      <div>
+        <h1>Comida internacional para perros y gatos</h1>
+        <p class="muted">Sabores del mundo, entrega 24–48h. Calidad premium para tus peludos.</p>
+        <div class="row">
+          <a href="#productos" class="btn primary">Ver catálogo</a>
+          <span class="badge">COP · Pago con PayPal (Sandbox)</span>
+        </div>
+      </div>
+      <div class="card product">
+        <div class="bottle" aria-hidden="true"></div>
+        <div>
+          <h3>Selección Gourmet</h3>
+          <p class="muted">Recetas balanceadas con proteína real. Sin colorantes artificiales.</p>
+          <p class="price">Desde <strong>$22.500</strong> <span class="strike">$29.900</span></p>
+          <div class="row">
+            <button id="buyNow" class="btn primary">Comprar ahora</button>
+            <div class="qty">
+              <button id="minus" aria-label="Disminuir cantidad">−</button>
+              <input id="quantity" type="number" value="1" min="1" inputmode="numeric" />
+              <button id="plus" aria-label="Aumentar cantidad">+</button>
+            </div>
+            <button id="addToCart" class="btn">Agregar al carrito</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>Catálogo</h2>
+      <p id="hints" class="muted" hidden>👋 Aún no hay productos para esta categoría.</p>
+      <div id="productos" class="grid-3" aria-live="polite" aria-busy="false"></div>
+    </section>
+  </main>
+
+  <!-- Drawer Carrito -->
+  <aside id="drawer" class="drawer" aria-hidden="true" aria-label="Carrito de compras">
+    <div id="overlay" class="overlay" role="presentation"></div>
+    <div class="panel" role="dialog" aria-modal="true" aria-labelledby="cartTitle">
+      <header>
+        <div class="row" style="justify-content:space-between">
+          <h3 id="cartTitle">🧾 Carrito</h3>
+          <button id="closeCart" class="btn ghost">Cerrar</button>
+        </div>
+      </header>
+
+      <div id="cartItems" class="cart-items"></div>
+
+      <footer>
+        <div class="row" style="justify-content:space-between">
+          <strong>Total:</strong>
+          <strong id="cartTotal">$0</strong>
+        </div>
+
+        <div class="row" style="margin-top:10px; justify-content:space-between">
+          <button id="clearCart" class="btn">Vaciar</button>
+          <button id="checkoutCart" class="btn primary">Finalizar</button>
+        </div>
+
+        <div class="pago" style="margin-top:12px">
+          <h4>💳 Pagar con PayPal</h4>
+          <div id="paypal-button-container" style="display:none"></div>
+          <p class="muted" style="margin-top:8px">Sandbox activo. Cambia el Client ID para producción.</p>
+        </div>
+      </footer>
+    </div>
+  </aside>
+
+  <footer class="site container">
+    <p class="muted">© <span id="year"></span> PetBites · Todos los derechos reservados.</p>
+  </footer>
+
+  <!-- PayPal SDK (Sandbox). Reemplaza "sb" por tu client-id de pruebas o prod -->
+  <script src="https://www.paypal.com/sdk/js?client-id=sb&currency=COP&components=buttons,funding-eligibility"></script>
+
+  <script>
+  (() => {
+    /* ===========================
+       Configuración
+       =========================== */
+    const MONEDA = 'COP';
+    const LOCALE = 'es-CO';
+    const TAX_RATE = 0.19;   // IVA 19%
+    const DESCUENTO = 0.00;
+
+    const money = new Intl.NumberFormat(LOCALE, { style:'currency', currency:MONEDA, maximumFractionDigits: 0 });
+    const qs = sel => document.querySelector(sel);
+
+    /* ===========================
+       Datos (tus imágenes se respetan)
+       =========================== */
+    const productosBase = [
+      { id:1, nombre:"Dog Kibble Tokyo Teriyaki (perro)", precio:54900, categoria:"Perro",
+        img:"https://www.zooplus.es/magazine/wp-content/uploads/2019/01/hundefutter-mit-hohem-fleischanteil-1024x683.webp" },
+      { id:2, nombre:"Cat Pâté Italiano (gato)", precio:39900, categoria:"Gato",
+        img:"https://patitasco.com/img/cms/Portada%20art%C3%ADculo%20Blog%20(1920%20x%201080%20px)%20(1).jpg" },
+      { id:3, nombre:"Snacks Mexicanos de Pollo (perro)", precio:22500, categoria:"Perro",
+        img:"https://blog.laikamascotas.cl/wp-content/uploads/2023/08/perro_comida_1600x900.jpg" },
+      { id:4, nombre:"Salmón Noruego en Salsa (gato)", precio:46000, categoria:"Gato",
+        img:"https://i.pinimg.com/736x/14/69/08/146908f83d3ae98837c9e58db54f5dde.jpg" },
+      { id:5, nombre:"Barf Mediterráneo (perro/gato)", precio:69900, categoria:"Mixto",
+        img:"https://images.unsplash.com/photo-1546527868-ccb7ee7dfa6a?q=80&w=1200&auto=format&fit=crop" }
+    ];
+
+    /* ===========================
+       Estado + Selectores
+       =========================== */
+    let carrito = new Map();
+
+    const el = {
+      productos:  qs('#productos'),
+      hints:      qs('#hints'),
+      selectCat:  qs('#categoria'),
+      openCart:   qs('#openCart'),
+      closeCart:  qs('#closeCart'),
+      drawer:     qs('#drawer'),
+      overlay:    qs('#overlay'),
+      cartItems:  qs('#cartItems'),
+      cartCount:  qs('#cartCount'),
+      cartTotal:  qs('#cartTotal'),
+      addBtn:     qs('#addToCart'),
+      buyNow:     qs('#buyNow'),
+      minus:      qs('#minus'),
+      plus:       qs('#plus'),
+      qtyInput:   qs('#quantity'),
+      clearBtn:   qs('#clearCart'),
+      checkout:   qs('#checkoutCart'),
+      year:       qs('#year'),
+      paypal:     qs('#paypal-button-container'),
+    };
+
+    el.year.textContent = new Date().getFullYear();
+
+    /* ===========================
+       Persistencia
+       =========================== */
+    function persist(){
+      localStorage.setItem('petbites_cart', JSON.stringify(Array.from(carrito.entries())));
+      localStorage.setItem('petbites_filter', el.selectCat.value || 'todos');
+    }
+    function load(){
+      const c = localStorage.getItem('petbites_cart');
+      if(c){ carrito = new Map(JSON.parse(c)); }
+      const f = localStorage.getItem('petbites_filter');
+      if(f){ el.selectCat.value = f; }
+    }
+
+    /* ===========================
+       Render catálogo
+       =========================== */
+    function getFiltrados(){
+      const sel = el.selectCat.value;
+      return sel === 'todos' ? productosBase : productosBase.filter(p => p.categoria === sel);
+    }
+
+    function renderProductos(){
+      el.productos.setAttribute('aria-busy','true');
+      el.productos.innerHTML = '';
+      const lista = getFiltrados();
+
+      if (!lista.length){
+        el.hints.hidden = false;
+        el.productos.setAttribute('aria-busy','false');
+        return;
+      }
+      el.hints.hidden = true;
+
+      lista.forEach(p=>{
+        const card = document.createElement('article');
+        card.className = 'producto';
+        card.innerHTML = `
+          <img src="${p.img}" alt="${p.nombre}">
+          <h3>${p.nombre}</h3>
+          <p class="precio">${money.format(p.precio)}</p>
+          <button class="button" data-add="${p.id}">Agregar al carrito</button>
+        `;
+        const img = card.querySelector('img');
+        img.addEventListener('error', ()=>{
+          // no cambiamos tu URL, solo mostramos respaldo si falla
+          img.src = 'https://via.placeholder.com/640x420?text=Producto';
+          img.alt = p.nombre + ' (imagen no disponible)';
+        });
+        el.productos.appendChild(card);
+      });
+
+      el.productos.setAttribute('aria-busy','false');
+    }
+
+    /* ===========================
+       Carrito (Map)
+       =========================== */
+    const findProd = id => productosBase.find(p => p.id === id);
+
+    function add(id, qty=1){
+      const p = findProd(id);
+      if(!p) return;
+      const it = carrito.get(id);
+      if(it) it.cantidad += qty;
+      else carrito.set(id, { id:p.id, nombre:p.nombre, precio:p.precio, cantidad: qty });
+      persist(); renderCart();
+    }
+    function dec(id){
+      const it = carrito.get(id); if(!it) return;
+      it.cantidad--; if(it.cantidad<=0) carrito.delete(id);
+      persist(); renderCart();
+    }
+    function del(id){
+      carrito.delete(id); persist(); renderCart();
+    }
+    function totals(){
+      const subtotal = [...carrito.values()].reduce((a,i)=> a + i.precio*i.cantidad, 0);
+      const desc = Math.min(DESCUENTO, subtotal);
+      const base = subtotal - desc;
+      const impuestos = Math.round(base * TAX_RATE);
+      const total = base + impuestos;
+      const cantidad = [...carrito.values()].reduce((a,i)=> a + i.cantidad, 0);
+      return { subtotal, descuento:desc, impuestos, total, cantidad };
+    }
+
+    function renderCart(){
+      el.cartItems.innerHTML = '';
+      if(carrito.size === 0){
+        const empty = document.createElement('div');
+        empty.className = 'tile';
+        empty.innerHTML = '<p class="muted">Tu carrito está vacío. Agrega productos para continuar.</p>';
+        el.cartItems.appendChild(empty);
+      } else {
+        carrito.forEach(it=>{
+          const row = document.createElement('div');
+          row.className = 'ci';
+          row.innerHTML = `
+            <img alt="Producto" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64'%3E%3Crect width='64' height='64' rx='12' fill='%239a8cff33'/%3E%3C/svg%3E"/>
+            <div>
+              <h4>${it.nombre}</h4>
+              <small>${money.format(it.precio)} · Cant: ${it.cantidad}</small>
+            </div>
+            <div class="actions">
+              <button class="link" data-dec="${it.id}">−</button>
+              <button class="link" data-inc="${it.id}">+</button>
+              <button class="link" data-del="${it.id}">Quitar</button>
+            </div>
+          `;
+          el.cartItems.appendChild(row);
+        });
+      }
+      const { total, cantidad } = totals();
+      el.cartCount.textContent = cantidad;
+      el.cartTotal.textContent = money.format(total);
+
+      // PayPal visible solo si hay total > 0
+      el.paypal.style.display = total > 0 ? 'block' : 'none';
+      renderPayPal(total);
+    }
+
+    /* ===========================
+       PayPal (sandbox)
+       =========================== */
+    let paypalRenderedTotal = null;
+    function renderPayPal(total){
+      if(!window.paypal) return;             // SDK aún no cargado
+      if(total <= 0){                         // sin total, oculta
+        paypalRenderedTotal = null;
+        el.paypal.innerHTML = '';
+        return;
+      }
+      if(paypalRenderedTotal === total && el.paypal.childElementCount > 0) return;
+
+      paypalRenderedTotal = total;
+      el.paypal.innerHTML = '';
+      paypal.Buttons({
+        style:{ layout:'vertical' },
+        createOrder: (data, actions) => actions.order.create({
+          purchase_units:[{ amount:{ value: total.toString(), currency_code: MONEDA } }]
+        }),
+        onApprove: (data, actions) => actions.order.capture().then(det=>{
+          alert(`¡Gracias ${det?.payer?.name?.given_name || 'cliente'}! Pago aprobado.`);
+          carrito.clear(); persist(); renderCart(); closeDrawer();
+        }),
+        onError: (err) => { console.error(err); alert('Error con el pago. Intenta nuevamente.'); }
+      }).render('#paypal-button-container');
+    }
+
+    /* ===========================
+       Drawer
+       =========================== */
+    function openDrawer(){
+      el.drawer.setAttribute('aria-hidden','false');
+      el.openCart.setAttribute('aria-expanded','true');
+    }
+    function closeDrawer(){
+      el.drawer.setAttribute('aria-hidden','true');
+      el.openCart.setAttribute('aria-expanded','false');
+    }
+    window.closeDrawer = closeDrawer; // usado tras aprobar pago
+
+    /* ===========================
+       Eventos (delegación)
+       =========================== */
+    document.addEventListener('click', e=>{
+      const addBtn = e.target.closest('[data-add]');
+      if(addBtn) add(+addBtn.dataset.add, 1);
+
+      const inc = e.target.closest('[data-inc]');
+      if(inc) add(+inc.dataset.inc, 1);
+
+      const decBtn = e.target.closest('[data-dec]');
+      if(decBtn) dec(+decBtn.dataset.dec);
+
+      const delBtn = e.target.closest('[data-del]');
+      if(delBtn) del(+delBtn.dataset.del);
+    });
+
+    el.selectCat.addEventListener('change', ()=>{ renderProductos(); persist(); });
+    el.openCart.addEventListener('click', openDrawer);
+    el.closeCart.addEventListener('click', closeDrawer);
+    el.overlay.addEventListener('click', closeDrawer);
+
+    // Hero quick buy (no cambia tus imágenes ni catálogo)
+    el.minus.addEventListener('click', ()=> el.qtyInput.value = Math.max(1, (parseInt(el.qtyInput.value||1,10)-1)));
+    el.plus.addEventListener('click',  ()=> el.qtyInput.value = Math.max(1, (parseInt(el.qtyInput.value||1,10)+1)));
+    el.addBtn.addEventListener('click', ()=> { add(1, Math.max(1, parseInt(el.qtyInput.value||1,10))); openDrawer(); });
+    el.buyNow.addEventListener('click', ()=> { add(1, Math.max(1, parseInt(el.qtyInput.value||1,10))); openDrawer(); });
+
+    el.clearBtn.addEventListener('click', ()=>{
+      if(carrito.size===0) return alert('El carrito ya está vacío.');
+      if(confirm('¿Vaciar el carrito?')){ carrito.clear(); persist(); renderCart(); }
+    });
+    el.checkout.addEventListener('click', ()=>{
+      if(carrito.size===0) return alert('Agrega productos antes de finalizar.');
+      alert('Pedido confirmado (simulado). Puedes completar el pago con PayPal.');
+      openDrawer();
+    });
+
+    /* ===========================
+       Init
+       =========================== */
+    function init(){
+      load();
+      renderProductos();
+      renderCart();
+      // Primer render de PayPal si ya había total previo
+      const { total } = totals();
+      if (total > 0) renderPayPal(total);
+    }
+    init();
+  })();
+  </script>
+</body>
+</html>
